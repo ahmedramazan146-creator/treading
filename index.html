@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Quantum Analytics | Quotex Trader</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f111a 0%, #07080d 100%);
+            --panel-bg: rgba(22, 26, 41, 0.65);
+            --accent-neon: #00f5d4;
+            --accent-blue: #00b4d8;
+            --text-main: #ffffff;
+            --text-muted: #8b9bb4;
+            --up-green: #00e676;
+            --down-red: #ff3d00;
+        }
+
+        body {
+            font-family: 'Lexend Deca', Tahoma, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: ''; position: absolute; width: 300px; height: 300px;
+            background: radial-gradient(circle, rgba(0, 245, 212, 0.15) 0%, transparent 70%);
+            top: 10%; left: 15%; z-index: -1;
+        }
+        body::after {
+            content: ''; position: absolute; width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(0, 180, 216, 0.15) 0%, transparent 70%);
+            bottom: 10%; right: 15%; z-index: -1;
+        }
+
+        .dashboard-card {
+            background: var(--panel-bg); backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 24px;
+            padding: 40px; width: 100%; max-width: 480px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4); text-align: center;
+        }
+
+        .brand-header { font-size: 12px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent-neon); margin-bottom: 5px; font-weight: 700; }
+        h1 { font-size: 28px; margin: 0 0 10px 0; font-weight: 600; background: linear-gradient(to right, #fff, var(--text-muted)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .asset-badge { background: rgba(0, 180, 216, 0.12); border: 1px solid rgba(0, 180, 216, 0.3); color: var(--accent-blue); padding: 6px 16px; border-radius: 50px; display: inline-block; font-size: 14px; font-weight: 600; margin-bottom: 30px; }
+
+        .analyze-btn { position: relative; background: linear-gradient(90deg, #00b4d8, #00f5d4); color: #07080d; border: none; width: 100%; padding: 16px; font-size: 18px; font-weight: 700; border-radius: 14px; cursor: pointer; overflow: hidden; box-shadow: 0 8px 24px rgba(0, 245, 212, 0.25); transition: all 0.3s ease; }
+        .analyze-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0, 245, 212, 0.4); }
+
+        .loader-container { display: none; margin: 30px 0 10px 0; }
+        .quantum-loader { width: 40px; height: 40px; border: 3px solid rgba(0, 245, 212, 0.1); border-radius: 50%; border-top-color: var(--accent-neon); animation: spin 0.8s cubic-bezier(0.6, 0.2, 0.1, 0.8) infinite; margin: 0 auto 15px auto; }
+        .loader-text { font-size: 14px; color: var(--text-muted); animation: pulse 1.5s infinite; }
+
+        .result-panel { display: none; margin-top: 30px; border-radius: 16px; padding: 24px; text-align: right; animation: slideUp 0.4s ease-out forwards; border: 1px solid rgba(255, 255, 255, 0.05); background: rgba(255, 255, 255, 0.02); }
+        .result-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 12px; margin-bottom: 15px; }
+        .accuracy-pill { background: rgba(0, 230, 118, 0.15); color: var(--up-green); padding: 4px 10px; border-radius: 6px; font-size: 13px; font-weight: 700; }
+        .data-row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 15px; }
+        .data-label { color: var(--text-muted); }
+        .data-value { font-weight: 600; }
+        .success-signal { color: var(--up-green); font-weight: 700; }
+        .danger-signal { color: var(--down-red); font-weight: 700; }
+        
+        .wait-panel { color: #ffb703; background: rgba(255, 183, 3, 0.06); border: 1px solid rgba(255, 183, 3, 0.2); text-align: center; font-size: 14px; line-height: 1.6; padding: 20px; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-card">
+    <div class="brand-header">AI QUANTUM ENGINE</div>
+    <h1>مُحلل الإشارات الذكي</h1>
+    <div class="asset-badge">🇧🇷 الزوج البرازيلي (Brazil Index)</div>
+    
+    <button class="analyze-btn" id="btn-trigger">تشغيل التحليل الفني</button>
+
+    <div class="loader-container" id="loader-area">
+        <div class="quantum-loader"></div>
+        <div class="loader-text">جاري سحب بيانات الشموع وتطبيق خوارزميات الذكاء الاصطناعي...</div>
+    </div>
+
+    <div class="result-panel" id="result-area"></div>
+</div>
+
+<script>
+    document.getElementById('btn-trigger').addEventListener('click', function() {
+        const btn = this;
+        const loader = document.getElementById('loader-area');
+        const resultArea = document.getElementById('result-area');
+        
+        resultArea.style.display = 'none';
+        loader.style.display = 'block';
+        btn.disabled = true;
+        btn.style.opacity = '0.5';
+
+        fetch('/analyze')
+            .then(response => response.json())
+            .then(data => {
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                    resultArea.style.display = 'block';
+                    
+                    if (data.status === 'success') {
+                        resultArea.className = 'result-panel'; 
+                        resultArea.innerHTML = `
+                            <div class="result-header">
+                                <span style="font-weight: 700; color: var(--accent-neon);">🔥 تم رصد فرصة ممتازة</span>
+                                <span class="accuracy-pill">معدل الثقة: ${data.win_rate}</span>
+                            </div>
+                            <div class="data-row">
+                                <span class="data-label">اتجاه الصفقة المتوقع:</span>
+                                <span class="${data.color_class}">${data.direction}</span>
+                            </div>
+                            <div class="data-row">
+                                <span class="data-label">🚨 نقطة الدخول (انتظر وصول السعر هنا):</span>
+                                <span class="data-value" style="color: var(--accent-neon); font-size: 18px;">${data.entry_point}</span>
+                            </div>
+                            <div class="data-row">
+                                <span class="data-label">⏱️ الوقت المقترح للصفقة:</span>
+                                <span class="data-value">${data.duration}</span>
+                            </div>
+                        `;
+                    } else {
+                        resultArea.className = 'result-panel wait-panel';
+                        resultArea.innerHTML = `⚠️ ${data.message}`;
+                    }
+                }, 1500); 
+            })
+            .catch(error => {
+                loader.style.display = 'none';
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                alert('حدث خطأ في الاتصال بسيرفر التحليل.');
+            });
+    });
+</script>
+
+</body>
+</html>
